@@ -42,13 +42,25 @@ test('evolution explains methods with examples and scoped, sourced results',()=>
   const headings=[...html.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m=>m[1]);
   assert.deepEqual(headings,['方法','结果','简单举例']);
   assert(!html.includes('结论'));
-  for(const term of ['会话分解','9.0748','12.9739','8.8552','7.8512','8.1365','TiRex-2','Chronos-2','TimeXer','4.5652','7.55%','SOFIE','2.09%','2022年1—3月','来源原始单位'])assert(html.includes(term),term);
+  for(const term of ['会话分解','TiRex-2','Chronos-2','TimeXer','4.9382','4.5652','7.55%','2022年1—3月'])assert(html.includes(term),term);
   for(const row of html.matchAll(/<tr class="evolution-row[^"]*">([\s\S]*?)<\/tr>/g)){
     assert.equal((row[1].match(/<td\b/g)||[]).length,2);
     assert(row[1].includes('class="data-scope"'),'result scope');
     assert(row[1].includes('https://'),'evidence link');
   }
   assert.equal((html.match(/<tr class="evolution-row/g)||[]).length,12);
+});
+test('brief keeps only one quantitative result while retaining the research route',()=>{
+  const html=read('evolution.html');
+  assert(!html.includes('transfer-results'));
+  assert(!/LCL|SOFIE|来源原始单位/.test(html));
+  const rows=[...html.matchAll(/<tr class="evolution-row([^"]*)">([\s\S]*?)<\/tr>/g)];
+  for(const [,kind,row] of rows){
+    const result=row.split('class="result-values">')[1].split('</div>')[0];
+    if(kind.includes('current')){
+      for(const value of ['4.9382','4.5652','7.55%'])assert(result.includes(value),value);
+    }else assert(!/\d+\.\d+|%|kW/.test(result),'historical rows use qualitative summaries');
+  }
 });
 
 test('method distinguishes raw aligned history, learned fusion and an illustrative example',()=>{
