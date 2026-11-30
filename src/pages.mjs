@@ -1,3 +1,5 @@
+import {evolutionPage} from './evolution.mjs';
+
 export const pages = [
   {
     file: 'index.html', label: '研究概览', caption: '先看问题与主线',
@@ -13,6 +15,7 @@ export const pages = [
       <section class="route-block" aria-labelledby="route-title"><div class="section-head"><span class="chapter">02 / 当前主线</span><h2 id="route-title">从已知历史，到未来负荷</h2></div><ol class="route"><li><span>01</span><b>组织历史</b><p>连续168小时<br>＋目标同小时记录</p></li><li><span>02</span><b>融合表示</b><p>近期序列编码<br>＋逐条历史特征</p></li><li><span>03</span><b>联合预测</b><p>计量序列输出头<br>→未来24小时</p></li></ol></section>
       <aside class="takeaway"><span>研究主线</span><p><strong>按预测目标组织历史，将近期变化与时段参照融合</strong>，用于未来24小时负荷预测。</p></aside>`
   },
+  evolutionPage,
   {
     file: 'method.html', label: '方法图解', caption: '看清输入怎样变成预测',
     title: '两路历史输入，<br>在同一个预测器中融合。',

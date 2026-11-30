@@ -6,9 +6,9 @@ const {chromium}=require('playwright');
 (async()=>{
   const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
   const base=process.env.SITE_URL||pathToFileURL(path.resolve(__dirname,'..')+'/').href;
-  const directory='/private/tmp/teacher-brief-qa';
+  const directory='/private/tmp/research-brief-qa';
   fs.mkdirSync(directory,{recursive:true});
-  const order=['index.html','method.html','outline.html'],report=[],errors=[];
+  const order=['index.html','evolution.html','method.html','outline.html'],report=[],errors=[];
   for(const width of [1440,768,390]){
     const page=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});
     page.on('pageerror',error=>errors.push(error.message));
@@ -19,6 +19,11 @@ const {chromium}=require('playwright');
       assert.deepEqual(await page.locator('[aria-label="阅读顺序"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),order);
       assert.deepEqual(await page.locator('[aria-label="翻页"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[...(i?[order[i-1]]:[]),order[i+1]||order[0]]);
       assert(await page.locator('h1').isVisible());
+      if(file==='evolution.html'){
+        assert.equal(await page.locator('.evolution-row').count(),12);
+        assert.deepEqual(await page.locator('.evolution-table thead th').allTextContents(),['方法','结果','简单举例']);
+        assert(await page.locator('.evolution-row.current').isVisible());
+      }
       if(file==='method.html'){
         await page.locator('summary').click();
         assert(await page.locator('.details-body').isVisible());
