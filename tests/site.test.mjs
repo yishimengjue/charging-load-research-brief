@@ -5,7 +5,7 @@ const root=new URL('../',import.meta.url);
 const order=['index.html','method.html','outline.html'];
 const read=p=>readFileSync(new URL(p,root),'utf8');
 
-test('three short pages share the reading order and keep research results out of this briefing',()=>{
+test('three short pages share the reading order and focus on research methods',()=>{
   for(const [i,file] of order.entries()){
     assert(existsSync(new URL(file,root)),`${file} is generated`);
     const html=read(file);
@@ -38,5 +38,11 @@ test('method distinguishes raw aligned history, learned fusion and an illustrati
   const html=read('method.html');
   for(const term of ['168小时','TimeXer','逐条','7个','11个','拼接','示意','零负荷','基础预测'])assert(html.includes(term),term);
   const outline=read('outline.html');
-  for(const term of ['延长输入窗口','同小时历史均值','相似日','研究假设','后续汇报'])assert(outline.includes(term),term);
+  for(const term of ['延长输入窗口','同小时历史均值','相似日','研究假设','验证内容'])assert(outline.includes(term),term);
+});
+
+test('public copy describes the research without audience-specific framing',()=>{
+  for(const file of [...order,'README.md','src/pages.mjs','build.mjs']){
+    assert.doesNotMatch(read(file),/导师|老师|汇报|请您|请指导/,file);
+  }
 });
