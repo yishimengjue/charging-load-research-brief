@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+(async()=>{
+  const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+  const base=process.env.SITE_URL||pathToFileURL(path.resolve(__dirname,'..')+'/').href;
+  const directory='/private/tmp/teacher-brief-qa';
+  fs.mkdirSync(directory,{recursive:true});
+  const order=['index.html','method.html','outline.html'],report=[],errors=[];
+  for(const width of [1440,768,390]){
+    const page=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});
+    page.on('pageerror',error=>errors.push(error.message));
+    for(const [i,file] of order.entries()){
+      await page.goto(base+file);await page.waitForLoadState('load');
+      const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+      assert(size.scroll<=size.client+1,`${file} ${width} overflow`);
+      assert.deepEqual(await page.locator('[aria-label="阅读顺序"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),order);
+      assert.deepEqual(await page.locator('[aria-label="翻页"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[...(i?[order[i-1]]:[]),order[i+1]||order[0]]);
+      assert(await page.locator('h1').isVisible());
+      if(file==='method.html'){
+        await page.locator('summary').click();
+        assert(await page.locator('.details-body').isVisible());
+        await page.locator('summary').click();
+      }
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.screenshot({path:`${directory}/${width}-${file}.png`,fullPage:true});
+      report.push({file,width,passed:true});
+    }
+    await page.close();
+  }
+  await browser.close();
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({passed:true,checks:'responsive layout, navigation, page turns, no-JS details',pages:report},null,2));
+})().catch(error=>{console.error(error);process.exit(1)});
