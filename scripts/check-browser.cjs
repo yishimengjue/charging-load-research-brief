@@ -32,7 +32,8 @@ const {chromium}=require('playwright');
       }
       if(file==='method.html'){
         assert.equal(await page.locator('.mechanism-steps li').count(),3);
-        assert.equal(await page.locator('.reference-table tbody tr').count(),2);
+        assert.equal(await page.locator('.reference-table tbody tr').count(),5);
+        assert.equal(await page.locator('.reference-tag.adopted').count(),1);
         for(const details of await page.locator('details').all()){
           await details.locator('summary').click();
           assert(await details.locator('.details-body').isVisible());

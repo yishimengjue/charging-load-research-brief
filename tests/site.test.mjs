@@ -103,3 +103,15 @@ test('fusion explanation separates representation, correction and literature sup
   for(const anchor of ['ref-lstnet','ref-ev-history','fusion-mechanism'])assert(overview.includes(`method.html#${anchor}`),anchor);
   for(const file of ['index.html','method.html'])assert(!read(file).includes('历史修正'),file);
 });
+
+test('method lists five concise references with their implementation relationship',()=>{
+  const html=read('method.html');
+  const table=html.split('class="reference-table"')[1]?.split('</table>')[0];
+  assert(table,'reference table exists');
+  assert.equal((table.match(/<tr id="ref-/g)||[]).length,5);
+  for(const id of ['ref-timexer','ref-patchtst','ref-tft'])assert(table.includes(`id="${id}"`),id);
+  for(const text of ['编码来源','相关方法','PatchTST','TFT'])assert(table.includes(text),text);
+  for(const url of ['https://arxiv.org/abs/2402.19072','https://arxiv.org/abs/2211.14730','https://doi.org/10.1016/j.ijforecast.2021.03.012'])assert(table.includes(url),url);
+  const titles=html.split('class="details-body reference-titles"')[1]?.split('</div>')[0];
+  assert.equal((titles.match(/<cite>/g)||[]).length,5);
+});
