@@ -23,9 +23,10 @@
           <li><span class="step-number">1</span><div><span class="label">准备输入</span><h3>先看过去一周发生了什么</h3><p>第一份是<strong>168小时的流水账</strong>，记着什么时候开始充电、什么时候结束、负荷怎样变化。TimeXer负责读懂前后顺序。</p></div></li>
           <li><span class="step-number">2</span><div><span class="label">整理参照</span><h3>再做一张“18点记录卡”</h3><p>从流水账中取出过去7天的<strong>7个18点记录</strong>，再补上前2—12周的<strong>11个18点记录</strong>。得到18个参照值，不先求平均。</p></div></li>
           <li class="training-step"><span class="step-number">3</span><div><span class="label">模型训练 · 使用已经过去的日期</span><h3>用有答案的旧题，做两种练习</h3><p>第一种只给流水账；第二种再给同小时记录卡。用过去某天的<strong>真实负荷</strong>核对两种预测，把两种误差共同用于调整同一个模型。出题时只给那个起报时刻已知的记录。</p></div></li>
-          <li><span class="step-number">4</span><div><span class="label">实际预测 · 今天0点</span><h3>把近期判断和历史修正合起来</h3><p>训练好的模型读取今天0点以前的两份记录，形成<strong>基础预测＋历史修正</strong>，给出18点的预测。修正可向上，也可向下，由训练学得。</p></div></li>
+          <li><span class="step-number">4</span><div><span class="label">实际预测 · 今天0点</span><h3>把基础预测和融合修正合起来</h3><p>训练好的模型读取今天0点以前的两份记录，形成<strong>基础预测＋融合修正</strong>，给出18点的预测。修正同时利用近期变化与记录卡，可向上，也可向下。</p></div></li>
           <li class="forecast-step"><span class="step-number">5</span><div><span class="label">输出与评价</span><h3>一次预测24个小时，再与实际对照</h3><p>对未来每个小时都整理对应的记录卡，在今天0点一次输出<strong>24个预测值</strong>，连成一天的曲线。等实际负荷出现后，计算预测值与真实值的差，比较加入历史参照前后的误差。</p></div></li>
         </ol>
+        <aside class="source-note"><b>同小时参照的依据</b><p>LSTNet联合近期变化与历史同小时信息<a href="method.html#ref-lstnet">[1]</a>；充电负荷研究也使用同星期、同时刻的历史观测<a href="method.html#ref-ev-history">[2]</a>。</p><a href="method.html#fusion-mechanism">查看两路信息怎样融合、怎样修正 →</a></aside>
         <div class="walkthrough-end"><b>看一周变化 → 找同小时参照 → 联合训练 → 预测一天 → 检查误差</b><a href="evolution.html">查看当前方法的结果 →</a></div>
       </section>
       <aside class="takeaway"><span>研究主线</span><p><strong>按预测目标组织历史，将近期变化与时段参照融合</strong>，用于未来24小时负荷预测。</p></aside><nav class="pager" aria-label="翻页"><span></span><a href="evolution.html"><small>下一页 · 查看方法尝试与简单举例</small><b>路线演进 →</b></a></nav></main>

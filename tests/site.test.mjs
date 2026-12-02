@@ -90,3 +90,16 @@ test('overview presents three innovations and a plain-language end-to-end exampl
   assert(example.includes('href="evolution.html"'));
   assert(!/7\.55|11\.30|5\.98/.test(example),'no additional numeric result in overview');
 });
+
+test('fusion explanation separates representation, correction and literature support',()=>{
+  const method=read('method.html');
+  for(const id of ['fusion-mechanism','fusion-math','history-evidence','ref-lstnet','ref-ev-history']){
+    assert(method.includes(`id="${id}"`),id);
+  }
+  for(const text of ['64＋54＝118','118 → 64','64 → 32 → 1','GELU','LayerNorm','算术示意','9次','第3.4节','第3.2节','窗口配置'])assert(method.includes(text),text);
+  assert(method.includes('https://arxiv.org/html/1703.07015v3#S3.SS4'));
+  assert(method.includes('https://doi.org/10.3390/wevj16020088'));
+  const overview=read('index.html');
+  for(const anchor of ['ref-lstnet','ref-ev-history','fusion-mechanism'])assert(overview.includes(`method.html#${anchor}`),anchor);
+  for(const file of ['index.html','method.html'])assert(!read(file).includes('历史修正'),file);
+});

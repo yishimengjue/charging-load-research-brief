@@ -22,7 +22,8 @@ const {chromium}=require('playwright');
       if(file==='index.html'){
         assert.equal(await page.locator('#innovations article').count(),3);
         assert.equal(await page.locator('#walkthrough li').count(),5);
-        assert.equal(await page.locator('#walkthrough a').getAttribute('href'),'evolution.html');
+        assert.equal(await page.locator('#walkthrough .walkthrough-end a').getAttribute('href'),'evolution.html');
+        assert.equal(await page.locator('.source-note p a').count(),2);
       }
       if(file==='evolution.html'){
         assert.equal(await page.locator('.evolution-row').count(),12);
@@ -30,9 +31,13 @@ const {chromium}=require('playwright');
         assert(await page.locator('.evolution-row.current').isVisible());
       }
       if(file==='method.html'){
-        await page.locator('summary').click();
-        assert(await page.locator('.details-body').isVisible());
-        await page.locator('summary').click();
+        assert.equal(await page.locator('.mechanism-steps li').count(),3);
+        assert.equal(await page.locator('.reference-table tbody tr').count(),2);
+        for(const details of await page.locator('details').all()){
+          await details.locator('summary').click();
+          assert(await details.locator('.details-body').isVisible());
+          await details.locator('summary').click();
+        }
       }
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.screenshot({path:`${directory}/${width}-${file}.png`,fullPage:true});
