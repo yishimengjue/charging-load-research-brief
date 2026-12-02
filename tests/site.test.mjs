@@ -75,3 +75,18 @@ test('public copy describes the research without audience-specific framing',()=>
     assert.doesNotMatch(read(file),/导师|老师|汇报|请您|请指导/,file);
   }
 });
+test('overview presents three innovations and a plain-language end-to-end example',()=>{
+  const html=read('index.html');
+  const innovations=html.split('id="innovations"')[1]?.split('</section>')[0];
+  assert(innovations,'innovation section exists');
+  assert.equal((innovations.match(/<article\b/g)||[]).length,3);
+  for(const text of ['多尺度历史表示','融合修正','双条件联合训练'])assert(innovations.includes(text),text);
+  assert(html.indexOf('01 / 研究问题')<html.indexOf('id="innovations"'));
+  assert(html.indexOf('id="innovations"')<html.indexOf('id="route-title"'));
+  const example=html.split('id="walkthrough"')[1]?.split('</section>')[0];
+  assert(example,'example section exists');
+  assert.equal((example.match(/<li\b/g)||[]).length,5);
+  for(const text of ['今天0点','18点','168','7个','11个','训练','两种','基础预测','24','真实负荷'])assert(example.includes(text),text);
+  assert(example.includes('href="evolution.html"'));
+  assert(!/7\.55|11\.30|5\.98/.test(example),'no additional numeric result in overview');
+});

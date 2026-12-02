@@ -1,13 +1,32 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="description" content="充电负荷预测研究：研究问题、历史融合方法与论文思路。"><title>研究概览 · 充电负荷预测研究</title><link rel="stylesheet" href="styles.css"></head>
 <body><a class="skip" href="#main">跳到正文</a><header class="site-header"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">∿</span><span>充电负荷预测研究<small>研究说明</small></span></a><nav aria-label="阅读顺序"><a href="index.html" aria-current="page"><span>01</span>研究概览</a><a href="evolution.html"><span>02</span>路线演进</a><a href="method.html"><span>03</span>方法图解</a><a href="outline.html"><span>04</span>论文思路</a></nav></header>
-<main id="main"><header class="hero"><div class="eyebrow"><span>01 / 研究概览</span><span>2026.11.30</span></div><h1>按预测时刻组织历史，<br>预测未来一天的充电负荷。</h1><p class="lead">研究重点是历史信息如何进入预测器：既保留最近一周的连续变化，也为每个未来小时提供对应时段的历史参照。</p></header>
+<main id="main"><header class="hero"><div class="eyebrow"><span>01 / 研究概览</span><span>2026.12.02</span></div><h1>按预测时刻组织历史，<br>预测未来一天的充电负荷。</h1><p class="lead">研究重点是历史信息如何进入预测器：既保留最近一周的连续变化，也为每个未来小时提供对应时段的历史参照。</p></header>
       <section class="brief-grid" aria-label="研究范围">
         <article><span class="label">研究对象</span><h2>充电负荷时间序列</h2><p>以同一计量序列为单位，利用起报时刻之前的记录进行预测。</p></article>
         <article><span class="label">预测任务</span><h2>未来24小时</h2><p>每个小时输出一个负荷值，连成未来一天的预测曲线。</p></article>
         <article><span class="label">直接目标</span><h2>降低负荷预测误差</h2><p>为后续功率安排提供负荷预测输入。</p></article>
       </section>
       <section class="argument"><div><span class="chapter">01 / 研究问题</span><h2>同一段历史，<br>可以从两个角度读取。</h2></div><div class="argument-copy"><p>连续序列描述<strong>最近发生了什么</strong>，例如充电启停、持续时间和相邻小时的变化。</p><p>同小时记录提供<strong>目标时段的历史参照</strong>。预测今天18点时，可单独列出过去若干天18点的负荷。</p><p class="key-line">本研究将这两种表示放入同一个预测器，研究历史组织方式对预测的作用。</p></div></section>
-      <section class="route-block" aria-labelledby="route-title"><div class="section-head"><span class="chapter">02 / 当前主线</span><h2 id="route-title">从已知历史，到未来负荷</h2></div><ol class="route"><li><span>01</span><b>组织历史</b><p>连续168小时<br>＋目标同小时记录</p></li><li><span>02</span><b>融合表示</b><p>近期序列编码<br>＋逐条历史特征</p></li><li><span>03</span><b>联合预测</b><p>计量序列输出头<br>→未来24小时</p></li></ol></section>
+      <section id="innovations" class="innovations" aria-labelledby="innovations-title">
+        <div class="section-head"><span class="chapter">02 / 创新点</span><h2 id="innovations-title">历史怎样表示、融合和训练</h2><p>围绕目标时刻对齐的双路历史融合，形成三项方法设计。</p></div>
+        <div class="innovation-grid">
+          <article><span class="innovation-number">01 / 历史表示</span><h3>构建多尺度历史表示</h3><p>为未来每个小时提取近7天和第2—12周的<strong>18条同小时记录</strong>，保留逐条负荷与观测状态，让模型读取近期波动和跨周变化。</p><div class="innovation-summary">逐条保留，而不是压成一个均值。</div></article>
+          <article><span class="innovation-number">02 / 信息融合</span><h3>设计历史融合修正</h3><p>TimeXer编码近期168小时的连续变化，再与目标同小时记录拼接，学习该小时的修正量，与<strong>近期基础预测相加</strong>。</p><div class="innovation-summary">近期给出判断，历史参照参与修正。</div></article>
+          <article><span class="innovation-number">03 / 模型训练</span><h3>引入双条件联合训练</h3><p>同一个模型在<strong>有历史参照、无历史参照</strong>两种条件下接受预测监督，同时训练近期预测和历史增强预测。</p><div class="innovation-summary">两种输入条件，共同训练一个模型。</div></article>
+        </div>
+      </section>
+      <section class="route-block" aria-labelledby="route-title"><div class="section-head"><span class="chapter">03 / 当前主线</span><h2 id="route-title">从已知历史，到未来负荷</h2></div><ol class="route"><li><span>01</span><b>组织历史</b><p>连续168小时<br>＋目标同小时记录</p></li><li><span>02</span><b>融合表示</b><p>近期序列编码<br>＋逐条历史特征</p></li><li><span>03</span><b>联合预测</b><p>计量序列输出头<br>→未来24小时</p></li></ol></section>
+      <section id="walkthrough" class="walkthrough" aria-labelledby="walkthrough-title">
+        <div class="section-head"><span class="chapter">04 / 一个例子读懂整条链路</span><h2 id="walkthrough-title">今天0点，预测今天18点的充电负荷</h2><p>可以把模型理解成一个看记录做判断的预测员：一份记录按时间排，另一份按“每天同一时刻”排。</p></div>
+        <ol class="walkthrough-steps">
+          <li><span class="step-number">1</span><div><span class="label">准备输入</span><h3>先看过去一周发生了什么</h3><p>第一份是<strong>168小时的流水账</strong>，记着什么时候开始充电、什么时候结束、负荷怎样变化。TimeXer负责读懂前后顺序。</p></div></li>
+          <li><span class="step-number">2</span><div><span class="label">整理参照</span><h3>再做一张“18点记录卡”</h3><p>从流水账中取出过去7天的<strong>7个18点记录</strong>，再补上前2—12周的<strong>11个18点记录</strong>。得到18个参照值，不先求平均。</p></div></li>
+          <li class="training-step"><span class="step-number">3</span><div><span class="label">模型训练 · 使用已经过去的日期</span><h3>用有答案的旧题，做两种练习</h3><p>第一种只给流水账；第二种再给同小时记录卡。用过去某天的<strong>真实负荷</strong>核对两种预测，把两种误差共同用于调整同一个模型。出题时只给那个起报时刻已知的记录。</p></div></li>
+          <li><span class="step-number">4</span><div><span class="label">实际预测 · 今天0点</span><h3>把近期判断和历史修正合起来</h3><p>训练好的模型读取今天0点以前的两份记录，形成<strong>基础预测＋历史修正</strong>，给出18点的预测。修正可向上，也可向下，由训练学得。</p></div></li>
+          <li class="forecast-step"><span class="step-number">5</span><div><span class="label">输出与评价</span><h3>一次预测24个小时，再与实际对照</h3><p>对未来每个小时都整理对应的记录卡，在今天0点一次输出<strong>24个预测值</strong>，连成一天的曲线。等实际负荷出现后，计算预测值与真实值的差，比较加入历史参照前后的误差。</p></div></li>
+        </ol>
+        <div class="walkthrough-end"><b>看一周变化 → 找同小时参照 → 联合训练 → 预测一天 → 检查误差</b><a href="evolution.html">查看当前方法的结果 →</a></div>
+      </section>
       <aside class="takeaway"><span>研究主线</span><p><strong>按预测目标组织历史，将近期变化与时段参照融合</strong>，用于未来24小时负荷预测。</p></aside><nav class="pager" aria-label="翻页"><span></span><a href="evolution.html"><small>下一页 · 查看方法尝试与简单举例</small><b>路线演进 →</b></a></nav></main>
 <footer><span>研究主题：目标时段历史与近期序列融合</span><span>问题 · 方法 · 论文思路</span></footer></body></html>

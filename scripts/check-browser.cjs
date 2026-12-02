@@ -19,6 +19,11 @@ const {chromium}=require('playwright');
       assert.deepEqual(await page.locator('[aria-label="阅读顺序"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),order);
       assert.deepEqual(await page.locator('[aria-label="翻页"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[...(i?[order[i-1]]:[]),order[i+1]||order[0]]);
       assert(await page.locator('h1').isVisible());
+      if(file==='index.html'){
+        assert.equal(await page.locator('#innovations article').count(),3);
+        assert.equal(await page.locator('#walkthrough li').count(),5);
+        assert.equal(await page.locator('#walkthrough a').getAttribute('href'),'evolution.html');
+      }
       if(file==='evolution.html'){
         assert.equal(await page.locator('.evolution-row').count(),12);
         assert.deepEqual(await page.locator('.evolution-table thead th').allTextContents(),['方法','结果','简单举例']);
